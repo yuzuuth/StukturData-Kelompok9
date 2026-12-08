@@ -517,7 +517,7 @@ const ROLES = {
   admin:   { label: "Admin Operator",    home: "dashboard" }
 };
 const DEMO_USERS = [
-  ["u-warga", "warga", "warga@demo.id", "Warga Demo", "warga"],
+  ["u-warga", "warga", "warga@demo.id", "Budi Santoso", "warga"],
   ["u-teknisi", "teknisi", "teknisi@demo.id", "Andi Pratama", "teknisi"],
   ["u-sopir", "sopir", "sopir@demo.id", "Joko Susilo", "sopir"],
   ["u-admin", "admin", "admin@demo.id", "Rina Wulandari", "admin"]
@@ -616,13 +616,13 @@ function seedState() {
   const r = [
     rp("R-001", "", "Siti Rahma", "ZD-KRH-1", "Pipa pecah di depan gang Jl. Karah, jalan tergenang.", "Tinggi", "Diperbaiki", 300),
     rp("R-002", "", "Budi Santoso", "ZD-JTK-2", "Rembesan di sambungan dekat musala Jetis Kulon.", "Sedang", "Menunggu", 140),
-    rp("R-003", "u-warga", "Warga Demo", "ZD-KBR-1", "Air kos di Jl. Ketintang Baru mati sejak pagi, ada semburan di gang.", "Tinggi", "Menunggu", 75),
+    rp("R-003", "u-warga", "Budi Santoso", "ZD-KBR-1", "Air kos di Jl. Ketintang Baru mati sejak pagi, ada semburan di gang.", "Tinggi", "Menunggu", 75),
     rp("R-004", "", "Dewi Lestari", "ZD-MNL-1", "Meteran bocor kecil di Menanggal.", "Rendah", "Menunggu", 20)
   ];
   const wr = (id, ownerId, name, zone, liters, note, ago) => ({ id, ownerId, name, zone, liters, note, status: "Menunggu", createdAt: nowISO(-ago) });
   const w = [
     wr("A-001", "", "Ketua RW Karah", "Z-KR", 5000, "Blok A tanpa air", 180),
-    wr("A-002", "u-warga", "Warga Demo", "Z-KT", 8000, "Kos dan asrama butuh pasokan", 60),
+    wr("A-002", "u-warga", "Budi Santoso", "Z-KT", 8000, "Kos dan asrama butuh pasokan", 60),
     wr("A-003", "", "Puskesmas Jambangan", "Z-JB", 4000, "Layanan kesehatan", 15)
   ];
   return {
@@ -1498,7 +1498,7 @@ const Pages = {
   } },
   monitor: { title: "Monitor Proses & Struktur Data", icon: "cpu", render: () => `<div class="tabs">${Object.entries(ENGINE).map(([k, v]) => `<button class="${ui.engine === k ? "on" : ""}" data-engine="${k}">${v[0]}</button>`).join("")}</div>${ENGINE[ui.engine][1]()}` },
   pengaturan: { title: "Pengaturan Data", icon: "gear", render: () => `<div class="grid md:grid-cols-2 gap-4">
-    ${card("Penyimpanan", `<p class="small">Mode aktif: <b>${DB.mode === "firebase" ? "Firebase Realtime Database" : "Demo (LocalStorage di perangkat ini)"}</b></p><p class="muted mt-2">Isi DB_CONFIG di bagian atas script untuk memakai Firebase.</p>`)}
+    ${card("Penyimpanan", `<p class="small">Mode aktif: <b>Supabase</b></p>`)}
     ${card("Data contoh", `<p class="muted mb-3">Mengembalikan laporan, perbaikan, antrean, peta, dan riwayat ke kondisi awal. Akun pengguna tidak dihapus.</p><button class="btn red" data-act="resetData">Reset Data Operasional</button>`)}
     ${scenarioCard()}</div>` }
 };
@@ -1620,9 +1620,7 @@ function authView() {
   const forms = {
     login: ["Masuk ke akun Anda", `<form data-form="login">${field("Email", input("l-user", "login", 'autocomplete="username" required'))}${field("Kata sandi", password("l-pass", "password", "current-password"))}
       <button class="btn wide">Masuk</button></form>
-      <div class="head-row mt-3"><button class="link" data-auth="forgot">Lupa kata sandi?</button><button class="link" data-auth="register">Buat akun baru</button></div>
-      <div class="demo-box"><p>Isi Cepat Akun Demo <span class="muted">— sekali klik langsung masuk</span></p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${DEMO_USERS.map(d => `<button class="btn ghost sm" data-demo="${d[0]}">${d[4][0].toUpperCase() + d[4].slice(1)}</button>`).join("")}</div></div>`],
+      <div class="head-row mt-3"><button class="link" data-auth="forgot">Lupa kata sandi?</button><button class="link" data-auth="register">Buat akun baru</button></div>`],
     register: ["Buat akun baru", `<form data-form="register">${field("Nama lengkap", input("g-name", "name", 'maxlength="60" autocomplete="name" required'))}
       <div class="grid sm:grid-cols-2 gap-2"><div>${field("Username", input("g-user", "username", 'maxlength="20" autocomplete="username" required'))}</div><div>${field("Email", input("g-mail", "email", 'type="email" maxlength="80" autocomplete="email" required'))}</div></div>
       ${field("No. telepon", input("g-tel", "phone", 'type="tel" maxlength="16" placeholder="08xxxxxxxxxx" required'))}<p class="muted">Pendaftaran mandiri khusus Warga Pelapor. Akun Teknisi, Sopir, dan Admin dibuat oleh Admin.</p>
@@ -1747,7 +1745,7 @@ const CONFIRM = {
   resetUserPassword: id => ["Reset kata sandi?", `Sandi lama ${users[id]?.name} tidak akan berlaku lagi.`, "Reset", "amber"],
   toggleUser: id => users[id]?.active ? ["Nonaktifkan akun?", `${users[id].name} tidak akan bisa masuk sampai diaktifkan kembali.`, "Nonaktifkan", "amber"] : null,
   setRole: (id, data) => ["Ubah peran pengguna?", `${users[id]?.name} akan menjadi ${ROLES[data.role]?.label}.`, "Ubah peran", "amber"],
-  resetData: () => ["Reset data operasional?", DB.mode === "firebase" ? "Berlaku untuk SEMUA pengguna dan tidak dapat dibatalkan." : "Data operasional di perangkat ini diganti data contoh.", "Reset data", "red"],
+  resetData: () => ["Reset data operasional?", DB.mode === "supabase" ? "Berlaku untuk SEMUA pengguna dan tidak dapat dibatalkan." : "Data operasional di perangkat ini diganti data contoh.", "Reset data", "red"],
   loadScenario: id => ["Muat skenario demo?", `${SCENARIOS[id]?.title}. Data operasional saat ini (laporan, antrean, perbaikan, kondisi jalan) diganti data skenario; akun tetap.`, "Muat skenario", "amber"]
 };
 
